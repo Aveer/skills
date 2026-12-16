@@ -59,15 +59,15 @@ def validate_skill(directory):
 policy = json.loads((ROOT / "skills-policy.json").read_text(encoding="utf-8"))
 check(policy.get("schemaVersion") == 1, "unsupported policy version")
 agents = names(policy["profiles"]["agents"], "agents")
-opencode = names(policy["profiles"]["opencode"], "opencode")
+opencode = names(policy["profiles"].get("opencode", []), "opencode")
 optional = names(policy["optional"], "optional")
 retired = names(policy["retired"], "retired")
 repo_only = names(policy["repoOnly"], "repoOnly")
 nexus = names(policy["nexusCandidates"], "nexusCandidates")
-active = opencode | optional
-check(agents <= opencode, "agents must be a subset of opencode")
+defaults = agents | opencode
+active = defaults | optional
 check(nexus <= agents, "Nexus candidates must be a subset of agents")
-check(not (opencode & optional), "optional overlaps default profile")
+check(not (defaults & optional), "optional overlaps default profile")
 check(not (active & retired or active & repo_only or retired & repo_only), "policy sets overlap")
 
 directories = {p.name: p for p in (ROOT / "skills").iterdir() if p.is_dir()}
@@ -81,11 +81,18 @@ for name in repo_only:
     validate_skill(ROOT / name)
 
 readme = (ROOT / "README.md").read_text(encoding="utf-8")
-rows = re.findall(r"^\| \[[^\]]+\]\(skills/([^/)]+)\) \| [^|]+ \| (Shared|OpenCode|On demand) \|$", readme, flags=re.M)
+rows = re.findall(r"^\| \[[^\]]+\]\(skills/([^/)]+)\) \| [^|]+ \| (Shared|Agents|OpenCode|On demand) \|$", readme, flags=re.M)
 row_names = [name for name, _ in rows]
 check(len(row_names) == len(set(row_names)) and set(row_names) == active, "README catalog mismatch")
 for name, profile in rows:
-    expected = "Shared" if name in agents else "OpenCode" if name in opencode else "On demand"
+    if name in agents and name in opencode:
+        expected = "Shared"
+    elif name in agents:
+        expected = "Agents"
+    elif name in opencode:
+        expected = "OpenCode"
+    else:
+        expected = "On demand"
     check(profile == expected, f"{name}: README distribution differs from policy")
 notices = (ROOT / "THIRD_PARTY_NOTICES.md").read_text(encoding="utf-8")
 notice_rows = re.findall(r"^\| \x60([a-z0-9-]+)\x60 \|", notices, flags=re.M)
@@ -95,5 +102,5 @@ check((ROOT / "LICENSE").is_file(), "missing scoped root LICENSE")
 if errors:
     print("\n".join(f"FAIL: {e}" for e in errors))
     sys.exit(1)
-print(f"PASS: {len(active)} retained skills, {len(agents)} shared, {len(opencode)} OpenCode, "
+print(f"PASS: {len(active)} retained skills, {len(agents)} agents, {len(opencode)} OpenCode, "
       f"{len(optional)} optional, {len(retired)} retired names; YAML, catalog and provenance coverage.")

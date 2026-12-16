@@ -45,13 +45,13 @@ try {
     Git-Checked @('config', 'user.name', 'Skill Mirror Fixture')
     Git-Checked @('config', 'user.email', 'fixture@example.invalid')
     Git-Checked @('config', 'core.autocrlf', 'false')
-    foreach ($name in @('shared-skill', 'code-skill', 'optional-skill')) {
+    foreach ($name in @('shared-skill', 'agents-skill', 'code-skill', 'optional-skill')) {
         Write-FixtureFile (Join-Path $repo "skills/$name/SKILL.md") "canonical $name"
         Write-FixtureFile (Join-Path $repo "skills/$name/references/nested.md") "reference $name"
     }
     $policy = @{
         schemaVersion = 1
-        profiles = @{ agents = @('shared-skill'); opencode = @('shared-skill', 'code-skill') }
+        profiles = @{ agents = @('shared-skill', 'agents-skill'); opencode = @('shared-skill', 'code-skill') }
         optional = @('optional-skill')
         retired = @('old-skill')
         repoOnly = @('skills-maintenance')
@@ -68,7 +68,9 @@ try {
 
     & $agentsWrapper -RepoPath $repo -TargetPath $target | Out-Null
     Assert-True (Test-Path (Join-Path $target 'shared-skill/references/nested.md')) 'shared skill installed'
-    Assert-True (-not (Test-Path (Join-Path $target 'code-skill'))) 'local-only skill excluded from shared profile'
+    Assert-True (Test-Path (Join-Path $target 'agents-skill/SKILL.md')) 'agents-only skill installed'
+    Assert-True (-not (Test-Path (Join-Path $target 'code-skill'))) 'OpenCode-only skill excluded from agents'
+    Assert-True (-not (Test-Path -LiteralPath $ocTarget)) 'agents sync does not create an OpenCode target'
     Assert-True (-not (Test-Path (Join-Path $target 'optional-skill'))) 'optional skill excluded by default'
     & $agentsWrapper -RepoPath $repo -TargetPath $target -Check | Out-Null
 
@@ -101,6 +103,7 @@ try {
 
     & $ocWrapper -RepoPath $repo -TargetPath $ocTarget -IncludeSkill 'optional-skill' | Out-Null
     Assert-True (Test-Path (Join-Path $ocTarget 'code-skill/SKILL.md')) 'OpenCode profile installs local reference'
+    Assert-True (-not (Test-Path (Join-Path $ocTarget 'agents-skill'))) 'agents-only skill excluded from OpenCode'
     Assert-True (Test-Path (Join-Path $ocTarget 'optional-skill/SKILL.md')) 'explicit optional include installed'
     & $ocWrapper -RepoPath $repo -TargetPath $ocTarget -IncludeSkill 'optional-skill' -Check | Out-Null
     Assert-Fails { & $ocWrapper -RepoPath $repo -TargetPath $ocTarget -Check } 'Managed skill drift'
@@ -124,15 +127,34 @@ try {
     }
     finally {
         if (Test-Path -LiteralPath $link) {
-            & cmd.exe /d /c "rmdir ""$link""" | Out-Null
-            if ($LASTEXITCODE -ne 0) { throw 'Could not remove temporary test junction safely.' }
+            $junction = Get-Item -LiteralPath $link -Force
+            if ($junction.LinkType -ne 'Junction' -or $junction.Parent.FullName -ne $junctionTarget) {
+                throw 'Unexpected junction in test fixture.'
+            }
+            [IO.Directory]::Delete($junction.FullName, $false)
         }
     }
+    # A library can omit OpenCode completely. Never reconcile it as an empty target.
+    $policy.profiles.Remove('opencode')
+    $policy.optional = @('optional-skill', 'code-skill')
+    Write-FixtureFile (Join-Path $repo 'skills-policy.json') ($policy | ConvertTo-Json -Depth 5)
+    Git-Checked @('add', '--', 'skills-policy.json')
+    Git-Checked @('commit', '-qm', 'agents without OpenCode')
+    & $agentsWrapper -RepoPath $repo -TargetPath $target -Check | Out-Null
+    Assert-Fails { & $ocWrapper -RepoPath $repo -TargetPath $ocTarget -Reconcile } 'No OpenCode defaults'
+    Assert-True (Test-Path (Join-Path $ocTarget 'code-skill/SKILL.md')) 'unconfigured target preserved'
     Write-Output "PASS: $checks mirror assertions."
 }
 finally {
     # Only the unique disposable fixture is removed; actual host targets are never used.
     if (Test-Path -LiteralPath $fixture) {
-        Remove-Item -LiteralPath $fixture -Recurse -Force
+        $dir = Get-Item -LiteralPath $fixture -Force
+        if ($dir.Parent.FullName -ne [IO.Path]::GetTempPath().TrimEnd('\') -or
+            $dir.Name -notmatch '^skills-mirror-test-[a-f0-9]{32}$' -or
+            ($dir.Attributes -band [IO.FileAttributes]::ReparsePoint) -or
+            (Test-Path -LiteralPath (Join-Path $fixture 'junction-test/shared-skill'))) {
+            throw 'Unexpected test fixture path.'
+        }
+        Remove-Item -LiteralPath $dir.FullName -Recurse -Force
     }
 }

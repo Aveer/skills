@@ -1,0 +1,4 @@
+interface:
+  display_name: "Desktop Cleanup"
+  short_description: "Review clutter, migrations and duplicate files safely"
+  default_prompt: "Use $desktop-cleanup to audit my computer and prioritize verified cleanup opportunities."

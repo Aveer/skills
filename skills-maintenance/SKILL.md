@@ -11,7 +11,8 @@ This repo is the canonical public library. Keep a skill only if its specialized 
 
 - Read the existing skill, its supporting files, actual source/authority, upstream license and version or historical source anchor. For a new import, inspect the exact source before copying; record the revision, path, copyright and license in `PROVENANCE.md`. Preserve all applicable upstream licenses and notices with the files, including reference-level notices when consolidating. If permission is unresolved, do not distribute a new import. For an existing ambiguous copy, report and resolve the uncertainty; do not guess or silently change its license.
 - Original repository material uses the root MIT convention. A local wrapper does not relicense third-party references. Mark adaptations and scope them to the current host and installed versions. Prefer a focused trigger and on-demand references; don't chain-load irrelevant skills.
-- Maintain `skills-policy.json`: agents = shared local ChatGPT/Codex selection; opencode = the same defaults unless an actual host-specific requirement warrants a difference; optional = retained on-demand skills; nexusCandidates = advisory relevant subset of agents (not a deployment destination); retired = exact historical names eligible for explicit local archival; repoOnly = maintenance skill. Keep README and THIRD_PARTY_NOTICES in sync.
+- Maintain independent profiles in `skills-policy.json`. Choose `agents` and `opencode` defaults separately. OpenCode is optional. A skill can belong to either or both profiles. Mark the intersection as Shared in the README and list skills outside both profiles under `optional`.
+- Keep `nexusCandidates` as an advisory subset of `agents`, `retired` for explicitly archivable historical names, and `repoOnly` for maintenance. Keep README and THIRD_PARTY_NOTICES in sync.
 - Check for existing personal-context or project consumers and OMO bundled equivalents before retiring or renaming. Update explicit references to retired names; don't duplicate project-specific governance in global skills.
 
 ## 2. Validate and publish
@@ -22,7 +23,7 @@ This repo is the canonical public library. Keep a skill only if its specialized 
 
 ## 3. Synchronize on Windows
 
-Run commands from a clean canonical checkout after updating it. Never modify real targets before inspecting the plan.
+Run only the lines for the requested host from a clean canonical checkout. Skip OpenCode unless requested. Inspect the preview before any writes. Use `-Reconcile` only when archiving excluded entries is intended.
 
 ```powershell
 git status --short
