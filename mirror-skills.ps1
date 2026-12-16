@@ -144,7 +144,13 @@ if ($tracked -notcontains 'skills-policy.json') { throw 'The deployment policy m
 $policy = Get-Content -LiteralPath (Join-Path $RepoPath 'skills-policy.json') -Raw -Encoding UTF8 | ConvertFrom-Json
 if ($policy.schemaVersion -ne 1) { throw 'Unsupported skills-policy.json version.' }
 $agents = @($policy.profiles.agents)
-$opencode = @($policy.profiles.opencode)
+$opencode = @()
+if ($policy.profiles.PSObject.Properties['opencode']) {
+    $opencode = @($policy.profiles.opencode)
+}
+if ($Profile -eq 'opencode' -and $opencode.Count -eq 0) {
+    throw 'No OpenCode defaults configured. No target changes made.'
+}
 $optional = @($policy.optional)
 $retired = @($policy.retired)
 $repoOnly = @($policy.repoOnly)
@@ -155,11 +161,11 @@ Assert-Names $optional 'optional'
 Assert-Names $retired 'retired'
 Assert-Names $repoOnly 'repoOnly'
 Assert-Names $nexus 'nexusCandidates'
-if (@($agents | Where-Object { $opencode -notcontains $_ }).Count -gt 0 -or
-    @($nexus | Where-Object { $agents -notcontains $_ }).Count -gt 0) {
-    throw 'Profile subset policy is inconsistent.'
+if (@($nexus | Where-Object { $agents -notcontains $_ }).Count -gt 0) {
+    throw 'Nexus candidates must be a subset of agents.'
 }
-$active = @($opencode + $optional)
+$defaults = @(($agents + $opencode) | Sort-Object -Unique)
+$active = @($defaults + $optional)
 Assert-Names $active 'all retained skills'
 Assert-Names @($active + $retired + $repoOnly) 'active, retired and repo-only skills'
 $sourceNames = @($tracked | ForEach-Object { if ($_ -match '^skills/([^/]+)/SKILL\.md$') { $Matches[1] } })

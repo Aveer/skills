@@ -4,10 +4,10 @@ Canonical curated library of reusable Agent Skills. Only install a skill when it
 
 ## Selection and distribution
 
-`skills-policy.json` owns the exact deployment profiles. The repository contains **24** retained skills; not all should be globally visible.
+`skills-policy.json` owns the exact deployment profiles. The repository contains **25** retained skills across independent installation profiles and the on-demand catalog.
 
-- **Shared / .agents:** 7 focused UI, debugging and technology skills for compatible local ChatGPT/Codex clients.
-- **OpenCode:** the same 7 default skills. Technical knowledge is not tied to the coding agent. Do not mirror redundant host-bundled workflows.
+- **Agents** installs 8 skills in `.agents`, including `desktop-cleanup`.
+- **OpenCode** is optional. Its 7 defaults are marked **Shared** because both profiles include them. A skill can also belong to just one profile.
 - **On demand:** 17 specialist skills, including generic documentation governance, CSS container queries and pnpm. Opt in for concrete needs; use repository-owned governance and the actual package manager. Private personal-context adapters can consume `author-voice` and `media-recommender`; do not package private context here.
 
 No separate ChatGPT plugin copy of this collection is required. A cloud session without the local skill path may read the canonical GitHub skill when relevant. The Nexus plugin remains independently maintained. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for attribution and licenses.
@@ -22,6 +22,7 @@ No separate ChatGPT plugin copy of this collection is required. A cloud session 
 | [code-architecture-tailwind-v4-best-practices](skills/code-architecture-tailwind-v4-best-practices) | Tailwind CSS v4 patterns for buttons and components (CVA/tailwind-variants, CSS-first config). | On demand |
 | [css-container-queries](skills/css-container-queries) | CSS container queries for component-based responsive design. | On demand |
 | [customer-research](skills/customer-research) | Conduct, analyze, and synthesize customer research (interviews, surveys, reviews, community mining). | On demand |
+| [desktop-cleanup](skills/desktop-cleanup) | Audit storage, applications, startup and developer workspaces. Verify migrations and duplicates, with an optional private profile. | Agents |
 | [jobs-to-be-done](skills/jobs-to-be-done) | Understand customer motivations through jobs-to-be-done theory. | On demand |
 | [make-interfaces-feel-better](skills/make-interfaces-feel-better) | Optional concrete UI polish advice on feedback, motion, alignment and readability; no independent design system. | Shared |
 | [marketing-psychology](skills/marketing-psychology) | Use for explicit marketing, conversion research, ethical persuasion, trust signals, or campaign messaging. Do not activate for ordinary product UI, coding, or general decision-making. | On demand |
@@ -45,7 +46,7 @@ No separate ChatGPT plugin copy of this collection is required. A cloud session 
 
 Read [AGENTS.md](AGENTS.md) and [skills-maintenance/SKILL.md](skills-maintenance/SKILL.md). The maintenance skill is repo-only, not a global skill.
 
-The two existing mirror commands now use one shared engine, `mirror-skills.ps1`. They require a clean committed source and mirror only their configured profile, with explicit optional includes. They are safe to preview:
+Run only the commands for the target you want to update. Both wrappers use `mirror-skills.ps1` and require a clean committed source. Syncing `.agents` works without OpenCode installed or configured. Preview the changes first.
 
 ```powershell
 # From the canonical checkout, after reviewing and pulling the desired revision:
@@ -67,7 +68,7 @@ Then run:
 .\mirror-skills-opencode.ps1 -Check
 ```
 
-Default targets are `%USERPROFILE%\.agents\skills` and `%USERPROFILE%\.config\opencode\skills`. `-TargetPath` supports an explicit alternative. Add an optional retained skill via `-IncludeSkill <name>` (use the same list for later checks/reconciliation). Default sync adds or replaces selected directories, preserving a backup before replacement; `-Reconcile` also archives exact known excluded/retired directories. Unknown or private skills are preserved. Backups live outside active discovery in a sibling `skill-mirror-backups` directory. No target entries are deleted. `-Check` is read-only and reports managed drift without requiring unmanaged directories to be removed.
+Default targets are `%USERPROFILE%\.agents\skills` and `%USERPROFILE%\.config\opencode\skills`. `-TargetPath` supports an explicit alternative. Add an on-demand skill or a skill from another profile via `-IncludeSkill <name>` (use the same list for later checks/reconciliation). Default sync adds or replaces selected directories, preserving a backup before replacement; `-Reconcile` also archives exact known excluded/retired directories. Unknown or private skills are preserved. Backups live outside active discovery in a sibling `skill-mirror-backups` directory. No target entries are deleted. `-Check` is read-only and reports managed drift without requiring unmanaged directories to be removed.
 
 Check repository structure with `python tests/check-repository.py` (requires PyYAML), and test the mirrors with `.\tests\test-mirror-skills.ps1` before changing real targets. The test uses only disposable fixtures.
 

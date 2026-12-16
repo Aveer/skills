@@ -12,6 +12,7 @@ Historical source anchors were recovered from source trees and import history. E
 | `code-architecture-tailwind-v4-best-practices` | MIT | Copyright (c) 2025 Filip Balada | [source and notes](skills/code-architecture-tailwind-v4-best-practices/PROVENANCE.md) |
 | `css-container-queries` | MIT | Copyright (c) 2025 Filip Balada | [source and notes](skills/css-container-queries/PROVENANCE.md) |
 | `customer-research` | MIT | Copyright (c) 2025 Corey Haines | [source and notes](skills/customer-research/PROVENANCE.md) |
+| `desktop-cleanup` | MIT | Copyright (c) 2026 Aveer | [source and notes](skills/desktop-cleanup/PROVENANCE.md) |
 | `jobs-to-be-done` | MIT | Copyright (c) 2025 Filip Balada | [source and notes](skills/jobs-to-be-done/PROVENANCE.md) |
 | `make-interfaces-feel-better` | MIT | Copyright (c) 2026 Jakub Krehel | [source and notes](skills/make-interfaces-feel-better/PROVENANCE.md) |
 | `marketing-psychology` | MIT (multiple notices) | Corey Haines; Filip Balada; local wrapper | [source and notes](skills/marketing-psychology/PROVENANCE.md) |

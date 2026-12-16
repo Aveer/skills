@@ -2,6 +2,7 @@
   "schemaVersion": 1,
   "profiles": {
     "agents": [
+      "desktop-cleanup",
       "make-interfaces-feel-better",
       "systematic-debugging",
       "typescript-best-practices",
