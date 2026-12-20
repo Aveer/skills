@@ -26,6 +26,8 @@ On first use without a companion, proceed with the general workflow. After ident
 5. Apply [targeted checks](references/checks.md) for repositories, app removal, hardware utilities, migration, virtual disks, archives or startup. Use native management commands. Never mix unrestricted shell deletion with another shell's path expansion. Immediately revalidate exact absolute targets, parent path components, links, expected counts, recent writes, locks and surviving copies. Refuse changed candidates individually. Use a fixed list with bounded scope. Treat interruptions as partial completion and reconcile on disk before retrying.
 6. Verify the intended state from the consuming app or a fresh process, including retained settings and recovery copies. Distinguish registration, dry-run, actual launch and post-reboot success. Count moves separately from deletions. Separate logical sizes from space actually released, especially for hard links, compressed data, recycling and virtual disks. Record skipped areas and what would make a future review useful. Close out your own scratch files. Stop at the agreed boundary.
 
+For Windows indexing, security scan costs, session storage or background activity, use [Windows performance checks](references/windows-performance.md). The optional PowerShell helper measures search scope counts without listing results.
+
 ## Reporting
 
 Lead with results. Give a short list of residual risks, pending reboot tests, blocked actions and non-obvious assumptions. Keep a local manifest if it aids recovery or a later pass. A timestamped baseline and a later delta are more useful than repeated scans. Do not create a scheduled cleanup or reminder without authorization.
