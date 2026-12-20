@@ -60,6 +60,20 @@ try {
     Write-FixtureFile (Join-Path $repo 'skills-policy.json') ($policy | ConvertTo-Json -Depth 5)
     Git-Checked @('add', '--', 'skills/', 'skills-policy.json')
     Git-Checked @('commit', '-qm', 'fixture')
+    # Invoke each entry point like a scheduled command from outside the fixture repo.
+    $winPS = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
+    foreach ($entry in @($engine, $agentsWrapper, $ocWrapper)) {
+        Copy-Item -LiteralPath $entry -Destination $repo
+    }
+    foreach ($entry in @($engine, $agentsWrapper, $ocWrapper)) {
+        $script = Join-Path $repo (Split-Path -Leaf $entry)
+        $options = @('-TargetPath', $target, '-WhatIf')
+        if ($entry -eq $engine) { $options += @('-Profile', 'agents') }
+        $preview = & $winPS -NoProfile -NonInteractive -File $script @options
+        Assert-True ($LASTEXITCODE -eq 0) "default repo resolves for $entry via -File"
+        Assert-True ([bool]($preview -match 'Add: shared-skill')) 'preview uses fixture skills'
+    }
+    Assert-True (-not (Test-Path -LiteralPath $target)) 'command line preview does not install'
     & $agentsWrapper -RepoPath $repo -TargetPath $target -Reconcile -WhatIf | Out-Null
     Assert-True (-not (Test-Path $target)) 'WhatIf must not create destination'
     Assert-True (-not (Test-Path $backupRoot)) 'WhatIf must not create backups'

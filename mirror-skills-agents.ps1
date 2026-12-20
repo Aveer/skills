@@ -1,12 +1,14 @@
 [CmdletBinding(SupportsShouldProcess = $true, ConfirmImpact = 'Medium')]
 param(
-    [string]$RepoPath = $PSScriptRoot,
+    [string]$RepoPath,
     [string]$TargetPath = (Join-Path $env:USERPROFILE '.agents\skills'),
     [switch]$Check,
     [switch]$Reconcile,
     [string[]]$IncludeSkill = @()
 )
 $ErrorActionPreference = 'Stop'
+# Windows PowerShell 5.1 can leave PSScriptRoot empty during -File parameter binding.
+if (-not $PSBoundParameters.ContainsKey('RepoPath')) { $RepoPath = $PSScriptRoot }
 $params = @{
     Profile = 'agents'
     RepoPath = $RepoPath

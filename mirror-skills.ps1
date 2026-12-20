@@ -13,7 +13,7 @@ param(
     [Parameter(Mandatory = $true)]
     [ValidateSet('agents', 'opencode')]
     [string]$Profile,
-    [string]$RepoPath = $PSScriptRoot,
+    [string]$RepoPath,
     [Parameter(Mandatory = $true)]
     [string]$TargetPath,
     [switch]$Check,
@@ -22,6 +22,8 @@ param(
 )
 Set-StrictMode -Version 2.0
 $ErrorActionPreference = 'Stop'
+# Windows PowerShell 5.1 can leave PSScriptRoot empty during -File parameter binding.
+if (-not $PSBoundParameters.ContainsKey('RepoPath')) { $RepoPath = $PSScriptRoot }
 
 function Get-NormalPath {
     param([string]$Path)
@@ -79,9 +81,13 @@ function Get-FileMap {
             if ($item.PSIsContainer) { $pending.Push($item.FullName); continue }
             $relative = $item.FullName.Substring($rootPath.Length + 1).Replace('\', '/')
             if ($result.ContainsKey($relative)) { throw "Case-insensitive path collision: $relative" }
+            # In Windows PowerShell 5.1, -WhatIf suppresses the path lookup inside Get-FileHash.
+            $stream = $item.OpenRead()
+            try { $hash = (Get-FileHash -InputStream $stream -Algorithm SHA256).Hash }
+            finally { $stream.Dispose() }
             $result[$relative] = [pscustomobject]@{
                 Path = $item.FullName
-                Hash = (Get-FileHash -LiteralPath $item.FullName -Algorithm SHA256).Hash
+                Hash = $hash
             }
         }
     }
