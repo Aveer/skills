@@ -7,6 +7,18 @@
 - A junction, mount, directory symlink or cloud placeholder can cross boundaries. Never follow it during deletion. Inspect the target, incoming links, app references and parent components separately. Do not treat unreadable folders as empty.
 - On a volume change, copy into an empty destination, verify the manifest, switch the supported setting, restart only the authorized consumer and verify a new write. Keep the source until success. On the same volume a checked rename may suffice. Keep rollback data separate from long-term archives. A second partition on the same disk cannot cover device failure.
 
+## Hardware utilities and updates
+
+- Map each optional module to the device and feature it serves. Check the installed files, device bindings, active services and saved profiles. A bundle and its child installer can describe the same installation. Compare the package ID, publisher, install location and actual consumer before accepting a suggested update.
+- Separate lighting, monitoring, tuning and cooling. Check which controller owns each fan or pump. A saved curve alone cannot establish the wiring. If removing a controller could change cooling, protect its settings and a verified recovery installer until a cold start confirms the expected behavior.
+- Keep the driver store and installer repair cache under their native managers. Check disconnected devices and rollback needs before retiring older packages. A shared filename or a newer version alone is insufficient. Verify any disposable downloads separately, including locks and pending updates.
+- Schedule changes around active builds, games and pending reboots. Check the registration, running version and dependent features separately. Record remaining loaded files for a later check after the consumer exits.
+
+## Performance complaints during cleanup
+
+- Reproduce the same workload before and after each isolated change. Distinguish idle from active use, compare time and responsiveness alongside event counts, and confirm the actual visibility and workload. Keep traces in local evidence.
+- For suspected connection leaks, separate requests, failed attempts and concurrent local ports. Track peak usage, states, process ownership and event times. A closed connection can lose its owner. Use a time-limited sampler with a stop condition and avoid recording payloads, addresses or command lines.
+
 ## Repositories and workspaces
 
 - Identify primary repositories, linked worktrees, clones and source exports separately. Check registered worktrees in both directions, attachment metadata, recent use and locks. Check staged, unstaged, untracked, ignored and sparse paths, stash, branches, tags, reflogs, unreferenced objects, nested repositories, submodules, LFS, alternate object stores and dependent clones. Check generated dependencies for private patches and local-only packages.
